@@ -89,7 +89,7 @@ dsh plugin --profile web add github:Sutera-Diffusus/dsh-whale-musume
 
 Then **restart the host** (restart the desktop app, or restart `dsh web` and hit `Ctrl+F5`). She shows up in the bottom-right corner.
 
-> **Mirror sync note**: on npmmirror a new package may briefly show `0.0.0-stage` (the publish placeholder). Do not install that version; switch the plugin manager's Registry selector to the **official npm registry**, or wait for the mirror to sync. Check the official source with `npm view dsh-whale-musume version --registry=https://registry.npmjs.org` — it should be `2.5.2`.
+> **Mirror sync note**: on npmmirror a new package may briefly show `0.0.0-stage` (the publish placeholder). Do not install that version; switch the plugin manager's Registry selector to the **official npm registry**, or wait for the mirror to sync. Check the official source with `npm view dsh-whale-musume version --registry=https://registry.npmjs.org` — it should be `2.5.4`.
 
 > If the plugin store or `dsh plugin add` fails to install it, see [When the plugin store cannot install it](#when-the-plugin-store--dsh-plugin-add-cannot-install-it). A log that only shows `[exit 1]`, `git ls-remote` timeouts on the git path, and the `allowBuilds` note are all covered there.
 
@@ -355,6 +355,7 @@ node scripts/apply-theme.mjs --rollback "<backup dir>"
 
 | Version | Date | Theme | Highlights | Links |
 |---|---|---|---|---|
+| **v2.5.4** | 2026-12-17 | Speech cooldown, viewport effects and stability | Fix repeated lines, resize overlays and avoid observer feedback and stream crashes | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.4) |
 | **v2.5.3** | 2026-11-08 | Full 0.2.x compatibility | `engines.dsh` widened to `>=0.1.0-rc.6 <0.3.0-0`: 0.2.0-rc.1, the 0.2.1 / 0.2.2 alphas and the future 0.2.3 line install again; unverified releases are marked `unknown`; 0.3.0+ stays refused | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.3) · [Notes](docs/release-notes-v2.5.3.md) |
 | **v2.5.2** | 2026-11-06 | Mobile touch + mascot size | See highlights below | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.2) · [Notes](docs/release-notes-v2.5.2.md) |
 | **v2.5.1** | 2026-11-06 | DSH 0.2.1-rc.3–0.2.2-rc.1 support + invisible-mascot fix | See highlights below | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.1) · [Notes](docs/release-notes-v2.5.1.md) |

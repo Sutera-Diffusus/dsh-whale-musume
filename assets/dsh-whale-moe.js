@@ -2284,8 +2284,8 @@
     if (memory.celebrationVisible) memory.celebrationVisible = false;
 
     /* speech: only meaningful workbench events speak */
-    var eventStates = { failure: 1, success: 1, tool: 1, thinking: 1, curious: 1 };
-    if (computed.speak && readPref("chat") && view === "workbench" && eventStates[computed.state] && !typingTimer) {
+    /* Work events share the cooldown below. Only curiosity uses core speech. */
+    if (computed.speak && readPref("chat") && view === "workbench" && computed.state === "curious" && !typingTimer) {
       typeBubble(bubbleText, computed.line);
       bubble.hidden = false;
       memory.bubbleHideAt = Date.now() + 4500;
@@ -2600,8 +2600,7 @@
       memory.lastGrowthTick = now;
       applyGrowth({ type: "tick", deltaMin: deltaMin }, now, 0);
     }
-    if (isNight(now)) doc.body.setAttribute("data-dsh-whale-night", "true");
-    else doc.body.removeAttribute("data-dsh-whale-night");
+    syncNightLayer(isNight(now) && readPref("pet"));
     var codeNow = countVisible(SIGNAL_BANKS.code);
     if (codeNow > lastCodeCount) { addUsageStat("code", codeNow - lastCodeCount); applyQuestSignal("code", codeNow - lastCodeCount); }
     lastCodeCount = codeNow;
@@ -2921,7 +2920,7 @@
     return core.weatherFx(weatherState.current.code, weatherState.current.temp, weatherState.current.wind);
   }
   function weatherFxGate(computed) {
-    var enabled = readPref("weatherFx")
+    var enabled = readPref("pet") && readPref("weatherFx")
       && readWeather("weatherCity").trim().length > 0
       && weatherState.current
       && Date.now() - weatherState.fetchedAt < WEATHER_DATA_MS
@@ -2930,6 +2929,26 @@
     if (enabled && motionReduced()) { staticOnly = true; }
     var busy = !!(computed && BUSY_STATES[computed.state] === 1);
     return { enabled: enabled, busy: busy, staticOnly: staticOnly };
+  }
+  // Chromium combines app regions in document order. Keep decorative layers
+  // before the host title bar, outside the host's managed application tree.
+  function mountBackdrop(node) {
+    node.setAttribute("aria-hidden", "true");
+    doc.body.insertBefore(node, doc.body.firstChild);
+  }
+  function syncNightLayer(enabled) {
+    var layer = doc.querySelector("[data-dsh-whale-stars]");
+    if (!enabled) {
+      if (layer) layer.remove();
+      doc.body.removeAttribute("data-dsh-whale-night");
+      return;
+    }
+    if (!layer) {
+      layer = doc.createElement("div");
+      layer.setAttribute("data-dsh-whale-stars", "true");
+      mountBackdrop(layer);
+    }
+    if (!doc.body.hasAttribute("data-dsh-whale-night")) doc.body.setAttribute("data-dsh-whale-night", "true");
   }
   function ensureFxLayer() {
     var existing = doc.querySelector("[data-dsh-whale-weather-fx]");
@@ -2940,7 +2959,7 @@
     }
     var canvas = doc.createElement("canvas");
     canvas.setAttribute("data-dsh-whale-weather-fx", "true");
-    doc.body.appendChild(canvas);
+    mountBackdrop(canvas);
     weatherFxState.canvas = canvas;
     weatherFxState.ctx = canvas.getContext("2d");
     return canvas;
@@ -3661,7 +3680,13 @@
     root.__dshWhaleMoeStarted = true;
     root.addEventListener("pointerdown", onUserActivity, true);
     root.addEventListener("keydown", onUserActivity, true);
-    root.addEventListener("resize", schedule);
+    root.addEventListener("resize", function () {
+      if (weatherFxState.running) {
+        weatherFxSize();
+        weatherFxState.staticOnly = false;
+      }
+      schedule();
+    });
     root.addEventListener("storage", schedule);
     root.addEventListener("whale-moe-prefs-change", function (event) {
       var key = event && event.detail ? event.detail.key : "";
@@ -3698,11 +3723,11 @@
         schedule();
       }).catch(function () { /* fallback sizes */ });
     } catch (e) { /* fetch unavailable */ }
-    if (!root.__dshWhaleMoeIdleTimer && !motionReduced()) {
+    if (!root.__dshWhaleMoeIdleTimer) {
       root.__dshWhaleMoeIdleTimer = root.setInterval(function () {
         var now = Date.now();
         var node = doc.querySelector("[data-dsh-whale-root]");
-        if (node && memory.state.state === "idle") {
+        if (!motionReduced() && node && memory.state.state === "idle") {
           /* 微动作：随机 18-28s 一次，幅度轻 */
           if (!memory.nextIdleMicroAt) memory.nextIdleMicroAt = now + 18000 + Math.floor(Math.random() * 10000);
           if (now >= memory.nextIdleMicroAt) {
@@ -3790,7 +3815,7 @@
     else init();
   }
 
-  root.__dshWhaleMoeVersion = "2.5.3";
+  root.__dshWhaleMoeVersion = "2.5.4";
   root.__dshWhaleMoeDebug = { state: "boot", pose: null, line: "", view: "home" };
   /* 测试钩子（与 __dshWhaleMoeScheduleCalls 等计数器同性质）：让回归测试能直接喂
      mutation 记录给观察器回调，验证「自家变更不喂回 reconcile」。
