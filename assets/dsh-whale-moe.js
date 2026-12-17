@@ -2625,8 +2625,10 @@
     maybeAnnounceBalance(now);
     tickProactive(now, computed);
     if (readPref("pet")) {
-      if (doc.body) doc.body.setAttribute(VIEW_ATTR, view);
-      doc.documentElement.setAttribute(VIEW_ATTR, view);
+      // 写前比对：setAttribute 即使值没变也会产生一条 mutation 记录，
+      // 无条件下写等于每轮 reconcile 都再登记一次不必要的变更。
+      if (doc.body && doc.body.getAttribute(VIEW_ATTR) !== view) doc.body.setAttribute(VIEW_ATTR, view);
+      if (doc.documentElement.getAttribute(VIEW_ATTR) !== view) doc.documentElement.setAttribute(VIEW_ATTR, view);
     }
   }
 
@@ -2672,6 +2674,60 @@
 
   var observer = null;
   var scheduled = false;
+
+  /* 观察器只在看到「非自家」的变化时才 reconcile。render 自己会写本节点 style、
+     写 data-dsh-whale-* 属性，还会把 data-dsh-whale-view / data-dsh-whale-night
+     挂到 documentElement / body 上 —— 这些写操作同样会喂给同一个 observer，若不过滤
+     就成了自我维持的循环：每次 reconcile 都再触发一次，稳态约 120ms 一轮全文档扫描
+     （countVisible / collectSignals + 逐节点 getBoundingClientRect），会话越长越贵。 */
+  function ownAttributeNames(node) {
+    if (!node) return [];
+    if (typeof node.getAttributeNames === "function") return node.getAttributeNames();
+    var attrs = node.attributes;
+    if (!attrs) return [];
+    if (typeof attrs.length === "number") {
+      var names = [];
+      for (var i = 0; i < attrs.length; i += 1) names.push(attrs[i].name);
+      return names;
+    }
+    /* 测试桩（tools/dom-stub.mjs）用 Map 存属性；真浏览器走上面两条。 */
+    if (typeof attrs.keys === "function") return Array.from(attrs.keys());
+    return [];
+  }
+
+  function isOwnNode(node) {
+    if (!node || node.nodeType !== 1) return false;
+    /* 宿主骨架永远算宿主：它俩身上会被挂 data-dsh-whale-view / -night，
+       但 body 的 childList 才是真正的会话增删来源，不能因为这几个标记就吞掉。 */
+    if (node === doc.documentElement || node === doc.body) return false;
+    if (node.closest && node.closest("[data-dsh-whale-root]")) return true;
+    var names = ownAttributeNames(node);
+    for (var i = 0; i < names.length; i += 1) {
+      if (String(names[i]).indexOf("data-dsh-whale") === 0) return true;
+    }
+    return false;
+  }
+
+  function ownChangesOnly(records) {
+    for (var i = 0; i < records.length; i += 1) {
+      var record = records[i];
+      if (record.type === "attributes") {
+        var attr = record.attributeName || "";
+        if (attr.indexOf("data-dsh-whale") === 0) continue;
+        if (isOwnNode(record.target)) continue;
+        return false;
+      }
+      if (isOwnNode(record.target)) continue;
+      return false;
+    }
+    return true;
+  }
+
+  function watchMutations(records) {
+    if (ownChangesOnly(records)) return;
+    schedule();
+  }
+
   function schedule() {
     root.__dshWhaleMoeScheduleCalls = (root.__dshWhaleMoeScheduleCalls || 0) + 1;
     root.__dshWhaleMoeScheduleSkipped = (root.__dshWhaleMoeScheduleSkipped || 0) + (scheduled || memory.failed ? 1 : 0);
@@ -3723,7 +3779,7 @@
 
     function init() {
       safeReconcile();
-      observer = new root.MutationObserver(schedule);
+      observer = new root.MutationObserver(watchMutations);
       observer.observe(doc.documentElement, {
         attributes: true,
         childList: true,
@@ -3736,6 +3792,10 @@
 
   root.__dshWhaleMoeVersion = "2.5.3";
   root.__dshWhaleMoeDebug = { state: "boot", pose: null, line: "", view: "home" };
+  /* 测试钩子（与 __dshWhaleMoeScheduleCalls 等计数器同性质）：让回归测试能直接喂
+     mutation 记录给观察器回调，验证「自家变更不喂回 reconcile」。
+     不挂在 __dshWhaleMoeDebug 上——那个对象每次 render 都会被整体重建。 */
+  root.__dshWhaleMoeObserverHook = { watch: watchMutations, ownChangesOnly: ownChangesOnly };
   start();
   schedulePreload();
   watchComeback();
