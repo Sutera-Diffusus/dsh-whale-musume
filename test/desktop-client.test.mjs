@@ -655,6 +655,98 @@ test("i1 【桌面端契约】chat node 内可见的 [data-tool][data-state=runn
   assert.equal(second.pose, "running", `工作态应使用 running 立绘,实际 ${second.pose}`);
 });
 
+test("右键打开看板娘设置：兼容新版账号菜单和旧版直达按钮", async () => {
+  for (const accountMenu of [true, false]) {
+    const env = await bootAndRunPresenter();
+    const doc = env.document;
+    function append(parent, tag, attrs = {}) {
+      const el = doc.createElement(tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      parent.appendChild(el);
+      return el;
+    }
+    const sidebar = append(doc.body, "div", { "data-slot": "sidebar.settings" });
+    const trigger = append(sidebar, "button", { "aria-haspopup": accountMenu ? "menu" : "dialog" });
+    let selected = 0;
+    function openPanel() {
+      const dialog = append(doc.body, "div", { "data-shortcut-modal": "settings" });
+      const nav = append(dialog, "nav");
+      append(nav, "button").textContent = "通用";
+      const mascot = append(nav, "button");
+      mascot.textContent = "看板娘";
+      mascot.addEventListener("click", () => { selected += 1; });
+    }
+    trigger.addEventListener("click", () => {
+      if (!accountMenu) return openPanel();
+      trigger.setAttribute("aria-expanded", "true");
+      append(doc.body, "button", { role: "menuitem" }).textContent = "其他";
+      const settings = append(doc.body, "button", { role: "menuitem" });
+      append(settings, "svg", { "data-icon": "dsw-icon-settings-outline-regular" });
+      settings.addEventListener("click", openPanel);
+    });
+    doc.querySelector("[data-dsh-whale-frame]").dispatchEvent({ type: "contextmenu", clientX: 520, clientY: 420 });
+    const menu = doc.querySelector("[data-dsh-whale-context]");
+    Array.from(menu.children).find(item => item.textContent === "打开看板娘设置").click();
+    env.flushAnimationFrames(4);
+    assert.equal(selected, 1, accountMenu ? "账号菜单" : "直接打开");
+  }
+});
+
+// 0.3.0-rc.4/5 的 RunningStatus 会在会话结束后保留占位，不能依赖样式已生效。
+test("运行提示只在非 holding 时触发工作态", async () => {
+  for (const holding of [true, false]) {
+    const env = await bootAndRunPresenter((h) => {
+      const status = h.document.createElement("div");
+      status.setAttribute("data-chat-running", "");
+      if (holding) status.setAttribute("data-holding", "");
+      h.document.body.appendChild(status);
+      h.markVisible(status);
+    });
+    assert.equal(env.sandbox.__dshWhaleMoeDebug.toolSeenAt > 0, !holding);
+  }
+});
+
+test("折叠的程序调用按自身状态联动，不依赖子工具卡", async () => {
+  for (const state of ["preparing", "running", "ok", "stopped", "error"]) {
+    const env = await bootAndRunPresenter((h) => {
+      const card = h.document.createElement("div");
+      card.setAttribute("data-program-call", "program");
+      card.setAttribute("data-state", state);
+      h.document.body.appendChild(card);
+      h.markVisible(card);
+    });
+    assert.equal(env.sandbox.__dshWhaleMoeDebug.toolSeenAt > 0, ["preparing", "running"].includes(state), state);
+  }
+});
+
+test("没有 description 的 Bash / pwsh 仍按工具名切换立绘，关闭工具细分后保持通用姿态", async () => {
+  for (const [name, state, enabled] of [["bash", "preparing", true], ["pwsh", "running", true], ["pwsh", "running", false]]) {
+    const env = await bootAndRunPresenter((h) => {
+      h.localStorage.setItem("whale-moe:mode", "float");
+      h.localStorage.setItem("whale-moe:toolPose", enabled ? "1" : "0");
+      const card = h.document.createElement("div");
+      card.setAttribute("data-tool", name);
+      card.setAttribute("data-state", state);
+      h.document.body.appendChild(card);
+      h.markVisible(card);
+      const terminal = h.document.createElement("div");
+      terminal.setAttribute("data-terminal", "");
+      terminal.setAttribute("data-running", "");
+      card.appendChild(terminal);
+      h.markVisible(terminal);
+      const history = h.document.createElement("div");
+      history.setAttribute("data-tool", "write");
+      history.setAttribute("data-state", "ok");
+      h.document.body.appendChild(history);
+      h.markVisible(history);
+    });
+    await secondReconcile(env);
+    const images = Object.values(env.sandbox.__dshWhaleMoeDebug.layers.loaded);
+    const pose = enabled ? "work-slack-phone" : "running";
+    assert.ok(images.some(src => src.includes(`dsh-whale-state-${pose}.webp`)), `${name}: ${images}`);
+  }
+});
+
 test("i2 【桌面端契约】只给 [data-composer-card=true] 也能算出可见 bar 布局", async () => {
   const env = await bootAndRunPresenter((harness) => {
     harness.localStorage.setItem("whale-moe:mode", "auto");

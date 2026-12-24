@@ -89,7 +89,7 @@ dsh plugin --profile web add github:Sutera-Diffusus/dsh-whale-musume
 
 装完**重启宿主**（桌面端重启应用；旧版 Web 重启 `dsh web` 后 `Ctrl+F5`），她就出现在右下角了。
 
-> **镜像同步提示**：新包在 npmmirror 上可能短暂显示 `0.0.0-stage`（发布占位版本）。看到这个版本不要装；在插件管理器的 Registry 选择器切到 **npm 官方源**，或等镜像同步。官方源核验：`npm view dsh-whale-musume version --registry=https://registry.npmjs.org` 应为 `2.5.4`。
+> **镜像同步提示**：新包在 npmmirror 上可能短暂显示 `0.0.0-stage`（发布占位版本）。看到这个版本不要装；在插件管理器的 Registry 选择器切到 **npm 官方源**，或等镜像同步。用 `npm view dsh-whale-musume version --registry=https://registry.npmjs.org` 查看 npm 官方源当前发布的版本。
 
 > 从插件市场或 `dsh plugin add` 装不上时，见[安装失败排查](#安装失败排查从插件市场--dsh-plugin-add-装不上)。日志被截成只剩 `[exit 1]`、走 git 源时的 `git ls-remote` 超时、还有 `allowBuilds` 提示，那一节都写了。
 
@@ -212,7 +212,8 @@ window.__dshWhaleMoeDebug                                      // state 非 "hid
 | **DeepSeek Harness 桌面端** `0.2.0-rc.2` | ✅ 已实测 | 那个构建的 GUI 默认 `127.0.0.1:19387`。安装/回滚见[0.2.0 部署手册](docs/desktop-0.2.0-rc.2-deploy.md) |
 | **DeepSeek Harness 桌面端 / Web** `0.2.1-rc.1`～`0.2.1-rc.5`、`0.2.2-rc.1` | ✅ 静态契约 | 对照上游 tag 的源码、本机 0.2.2-rc.1 `app.asar` 的 DOM 标记扫描与单元测试，**没有**在真实 Electron 里做视觉复跑。0.2.1 的桌面端端口改为系统分配（`--port 0`），不要再假设 `19387`。差分见[0.2.1 契约](docs/desktop-0.2.1-rc.2-contract.md)与[部署差分](docs/desktop-0.2.1-rc.2-deploy.md)；2.5.1 的核对结论见[发布说明](docs/release-notes-v2.5.1.md) |
 | `0.2.0-rc.1`、`0.2.1-alpha.1`～`alpha.5`、`0.2.2-alpha.2` / `alpha.3`、未来的 `0.2.3`～`0.2.x` | ⚠️ 可装但不承诺 | 2.5.3 起 `engines.dsh` 已放行整条 0.2.x 线；这些版本没有逐版本实测，矩阵里标 `unknown`。装得上，但遇到行为问题请带 DSH 版本与日志反馈 |
-| **DSH `0.3.0` 起（含 alpha）** | ❌ 拒绝 | 大版本契约未核对，门禁保持在 `<0.3.0-0`，不会被未来 alpha 自动放进来的 |
+| **DeepSeek Harness 桌面端 / Web** `0.3.0-rc.4`、`0.3.0-rc.5` | ✅ Web 实测 | 在隔离的 Web profile 中验证了安装、立绘加载和右键打开「看板娘」设置。工具姿态使用模拟的 Bash / pwsh 工具卡验证。桌面端仅核对源码，未在 Electron 中复测 |
+| 其他 `0.3.x` 和更高版本 | ❌ 拒绝 | 只额外放行上述两个精确版本，不包含其他预发布版和 `0.3.0` 正式版 |
 | **旧版 Web profile**（DSH `0.1.x`） | ✅ 已实测 | `0.1.0-rc.6` 及以上；设置面板在 `0.1.1-rc.2` 实测。再早的 0.1.0 预发布没有 `dsh.bundle` 安装通道，不在支持范围 |
 | 其他 profile（headless / acp 等） | ➖ 无界面 | 没有浏览器界面，桌宠无处显示 |
 
@@ -355,6 +356,7 @@ node scripts/apply-theme.mjs --rollback "<backup dir>"
 
 | 版本 | 日期 | 主题 | 要点 | 链接 |
 |---|---|---|---|---|
+| **v2.5.5** | 未发布 | 适配 DSH `0.3.0-rc.4` 和 `0.3.0-rc.5` | 支持无描述的 Bash / pwsh 工具卡和折叠的程序调用，修复右键打开看板娘设置 | [更新日志](CHANGELOG.md) |
 | **v2.5.4** | 2026-12-17 | 工作台词冷却、全屏特效和稳定性 | 修复重复发言、窗口拖动和星点覆盖，减少空闲扫描并处理资源读取异常 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.4) |
 | **v2.5.3** | 2026-11-08 | 兼容全部 0.2.x | `engines.dsh` 放宽为 `>=0.1.0-rc.6 <0.3.0-0`：0.2.0-rc.1、0.2.1 / 0.2.2 的 alpha 与未来 0.2.3 线均可安装，未逐版本实测的标 `unknown`；0.3.0 起仍拒绝 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.3) · [Notes](docs/release-notes-v2.5.3.md) |
 | **v2.5.2** | 2026-11-06 | 手机触屏 + 桌宠大小 | 见下方要点 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.2) · [Notes](docs/release-notes-v2.5.2.md) |
