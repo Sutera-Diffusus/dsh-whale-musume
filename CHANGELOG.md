@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.5.5（未发布）
+
+- 在原安装范围外仅增加 DSH [0.3.0-rc.4](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.4) 和 [0.3.0-rc.5](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.5)，不需要版本豁免。
+- 按活动工具名识别没有描述的 Bash 和 PowerShell，识别折叠的程序调用，忽略会话停止后的占位标记。
+- 右键「打开看板娘设置」兼容账号菜单和旧版直达按钮；停止预加载不存在的 joy 立绘。
+- 两版均用独立 Web profile 和 Edge 检查安装、显示、右键设置与模拟工具卡。未在 Electron 桌面壳内复测。
+
 ## v2.5.4 (2026-12-17)
 
 - #44 工作中的思考、工具调用、成功和失败共用发言冷却，避免每隔六秒重复冒泡。

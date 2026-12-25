@@ -1,5 +1,5 @@
 /**
- * DSH 0.2.1 兼容性声明回归。
+ * DSH 安装范围与兼容性矩阵回归。
  *
  * 自 0.2.1-alpha.4 起，安装与 profile 启动优先用顶层 engines.dsh
  * （semver，includePrerelease: true）；未声明才回落 @deepseek-ai/dsh* peer。
@@ -17,7 +17,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const presenter = readFileSync(new URL("../assets/dsh-whale-moe.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
 
-const RANGE = ">=0.1.0-rc.6 <0.3.0-0";
+const RANGE = ">=0.1.0-rc.6 <0.3.0-0 || 0.3.0-rc.4 || 0.3.0-rc.5";
 
 /** @returns {{major:number,minor:number,patch:number,pre:string[]|null}|null} */
 function parse(version) {
@@ -79,8 +79,8 @@ function satisfies(version, range) {
   });
 }
 
-test("package 版本是 2.5.4，且 engines.dsh 是字符串范围", () => {
-  assert.equal(pkg.version, "2.5.4");
+test("package 版本是 2.5.5，且 engines.dsh 是字符串范围", () => {
+  assert.equal(pkg.version, "2.5.5");
   assert.equal(typeof pkg.engines?.dsh, "string", "engines.dsh 不是字符串时，0.2.1 会把整个清单判为格式错误并拒绝安装");
   assert.equal(pkg.engines.dsh, RANGE);
   assert.equal(pkg.dsh.client.platform, "web");
@@ -106,7 +106,14 @@ test("dshReleases 保留旧矩阵，补 0.2.0-rc.1 与 0.2.1 alpha 的 unknown�
   assert.equal(releases["0.2.2-alpha.3"], "unknown");
   assert.equal(releases["0.2.2-rc.1"], "compatible");
   assert.match(pkg.dsh.compatibility.note, /尚未在真实 Electron/);
-  assert.match(pkg.dsh.compatibility.note, /0\.3\.0 起仍拒绝/);
+});
+
+test("0.3.x 只放行已核对的 rc.4 和 rc.5，安装范围与矩阵一致", () => {
+  const releases = pkg.dsh.compatibility.dshReleases;
+  for (const version of ["0.3.0-rc.4", "0.3.0-rc.5"]) {
+    assert.equal(satisfies(version, pkg.engines.dsh), true, version);
+    assert.equal(releases[version], "compatible", version);
+  }
 });
 
 test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
@@ -144,10 +151,14 @@ test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
   }
 });
 
-test("engines.dsh 拒绝 0.1.0-rc.6 之前与 0.3.0 起的未知线", () => {
+test("engines.dsh 拒绝过早版本和未核对的 0.3.0 及后续版本", () => {
   for (const version of [
     "0.1.0-rc.5",
     "0.3.0-alpha.1",
+    "0.3.0-rc.3",
+    "0.3.0-rc.4.1",
+    "0.3.0-rc.6",
+    "0.4.0-alpha.1",
     "0.3.0",
     "0.3.1",
     "1.0.0",
