@@ -655,7 +655,26 @@ test("i1 【桌面端契约】chat node 内可见的 [data-tool][data-state=runn
   assert.equal(second.pose, "running", `工作态应使用 running 立绘,实际 ${second.pose}`);
 });
 
-test("右键打开看板娘设置：兼容新版账号菜单和旧版直达按钮", async () => {
+function clickMascotSettings(doc) {
+  doc.querySelector("[data-dsh-whale-frame]").dispatchEvent({ type: "contextmenu", clientX: 520, clientY: 420 });
+  const menu = doc.querySelector("[data-dsh-whale-context]");
+  Array.from(menu.children).find(item => item.textContent === "打开看板娘设置").click();
+}
+
+test("0.4.0：导航服务可晚于桌宠加载，直接打开 mascot 且不再点击侧栏", async () => {
+  const env = await bootAndRunPresenter();
+  const calls = [];
+  env.services.settingsNavigation = { open: target => calls.push(plain(target)) };
+  const button = env.document.createElement("button");
+  button.textContent = "设置";
+  button.addEventListener("click", () => calls.push("legacy"));
+  env.document.body.appendChild(button);
+  clickMascotSettings(env.document);
+  env.flushAnimationFrames(4);
+  assert.deepEqual(calls, [{ section: "mascot" }]);
+});
+
+test("右键打开看板娘设置：导航不可用时兼容账号菜单和旧版直达按钮", async () => {
   for (const accountMenu of [true, false]) {
     const env = await bootAndRunPresenter();
     const doc = env.document;
@@ -684,9 +703,8 @@ test("右键打开看板娘设置：兼容新版账号菜单和旧版直达按�
       append(settings, "svg", { "data-icon": "dsw-icon-settings-outline-regular" });
       settings.addEventListener("click", openPanel);
     });
-    doc.querySelector("[data-dsh-whale-frame]").dispatchEvent({ type: "contextmenu", clientX: 520, clientY: 420 });
-    const menu = doc.querySelector("[data-dsh-whale-context]");
-    Array.from(menu.children).find(item => item.textContent === "打开看板娘设置").click();
+    if (accountMenu) env.services.settingsNavigation = { open() { throw new Error("navigation unavailable"); } };
+    clickMascotSettings(doc);
     env.flushAnimationFrames(4);
     assert.equal(selected, 1, accountMenu ? "账号菜单" : "直接打开");
   }

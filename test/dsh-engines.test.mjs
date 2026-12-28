@@ -5,9 +5,7 @@
  * （semver，includePrerelease: true）；未声明才回落 @deepseek-ai/dsh* peer。
  * 本包没有 DSH peer，不声明 engines.dsh 就等于「任何版本都放行」。
  *
- * 下面的比较器只覆盖本包这一条范围的语法（`||`、精确版本、`>=A <B`），
- * 预期真值表用 semver@7.8.5（与 dsh-v0.2.1-rc.2 的 app-boot 相同主版本）
- * 在 includePrerelease: true 下核对过。改范围时两张表必须一起改。
+ * 下面的比较器只覆盖本包的闭区间语法（`>=A <=B`），不引入运行时依赖。
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,7 +15,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const presenter = readFileSync(new URL("../assets/dsh-whale-moe.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
 
-const RANGE = ">=0.1.0-rc.6 <0.3.0-0 || 0.3.0-rc.4 || 0.3.0-rc.5";
+const RANGE = ">=0.1.0-rc.6 <=0.4.0-rc.1";
 
 /** @returns {{major:number,minor:number,patch:number,pre:string[]|null}|null} */
 function parse(version) {
@@ -66,17 +64,11 @@ function cmp(left, right) {
 
 /** 与 DSH `semver.satisfies(version, range, { includePrerelease: true })` 对齐的子集。 */
 function satisfies(version, range) {
-  if (parse(version) === null) return false;
-  return range.split("||").some((part) => {
-    const clause = part.trim();
-    const pair = /^>=(\S+)\s+<(\S+)$/.exec(clause);
-    if (pair) {
-      const lower = cmp(version, pair[1]);
-      const upper = cmp(version, pair[2]);
-      return lower !== null && upper !== null && lower >= 0 && upper < 0;
-    }
-    return cmp(version, clause) === 0;
-  });
+  const pair = /^>=(\S+)\s+<=(\S+)$/.exec(range);
+  if (!pair) return false;
+  const lower = cmp(version, pair[1]);
+  const upper = cmp(version, pair[2]);
+  return lower !== null && upper !== null && lower >= 0 && upper <= 0;
 }
 
 test("package 版本是 2.5.5，且 engines.dsh 是字符串范围", () => {
@@ -108,9 +100,14 @@ test("dshReleases 保留旧矩阵，补 0.2.0-rc.1 与 0.2.1 alpha 的 unknown�
   assert.match(pkg.dsh.compatibility.note, /尚未在真实 Electron/);
 });
 
-test("0.3.x 只放行已核对的 rc.4 和 rc.5，安装范围与矩阵一致", () => {
+test("0.2.2-rc.2 至 0.4.0-rc.1 的官方标签均在安装范围和兼容矩阵内", () => {
   const releases = pkg.dsh.compatibility.dshReleases;
-  for (const version of ["0.3.0-rc.4", "0.3.0-rc.5"]) {
+  for (const version of [
+    "0.2.2-rc.2", "0.2.2-rc.3", "0.2.2-rc.4", "0.2.2-rc.5",
+    "0.2.3-alpha.1", "0.2.3-alpha.2", "0.2.3-alpha.3", "0.2.3-alpha.4",
+    "0.3.0-alpha.1", "0.3.0-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.3.0-rc.5",
+    "0.4.0-alpha.1", "0.4.0-alpha.2", "0.4.0-alpha.3", "0.4.0-rc.1",
+  ]) {
     assert.equal(satisfies(version, pkg.engines.dsh), true, version);
     assert.equal(releases[version], "compatible", version);
   }
@@ -151,16 +148,17 @@ test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
   }
 });
 
-test("engines.dsh 拒绝过早版本和未核对的 0.3.0 及后续版本", () => {
+test("engines.dsh 连续覆盖两个边界之间的版本，并拒绝超出范围的预发布版和正式版", () => {
+  for (const version of ["0.3.0-rc.6", "0.3.0", "0.3.1", "0.4.0-beta.1", "0.4.0-rc.0"]) {
+    assert.equal(satisfies(version, pkg.engines.dsh), true, version);
+  }
   for (const version of [
     "0.1.0-rc.5",
-    "0.3.0-alpha.1",
-    "0.3.0-rc.3",
-    "0.3.0-rc.4.1",
-    "0.3.0-rc.6",
-    "0.4.0-alpha.1",
-    "0.3.0",
-    "0.3.1",
+    "0.4.0-rc.1.1",
+    "0.4.0-rc.2",
+    "0.4.0-rc.10",
+    "0.4.0",
+    "0.4.1-alpha.1",
     "1.0.0",
   ]) {
     assert.equal(satisfies(version, pkg.engines.dsh), false, `${version} 不应被 engines.dsh 放行`);

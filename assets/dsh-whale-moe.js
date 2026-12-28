@@ -676,6 +676,8 @@
   }
 
   function openMascotSettings() {
+    /* 宿主已接管导航时不再点击侧栏。旧版或独立脚本没有监听器，继续走原路径。 */
+    if (!root.dispatchEvent(new root.CustomEvent("dsh-whale-musume:open-settings", { cancelable: true }))) return;
     var panel = '[data-shortcut-modal="settings"]';
     var sidebar = doc.querySelector('[data-slot="sidebar.settings"]');
     var launcher = sidebar && sidebar.querySelector('button[aria-haspopup="menu"]');
