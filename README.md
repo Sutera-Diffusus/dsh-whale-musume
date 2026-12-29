@@ -212,7 +212,7 @@ window.__dshWhaleMoeDebug                                      // state 非 "hid
 | **DeepSeek Harness 桌面端** `0.2.0-rc.2` | ✅ 已实测 | 那个构建的 GUI 默认 `127.0.0.1:19387`。安装/回滚见[0.2.0 部署手册](docs/desktop-0.2.0-rc.2-deploy.md) |
 | **DeepSeek Harness 桌面端 / Web** `0.2.1-rc.1`～`0.2.1-rc.5`、`0.2.2-rc.1` | ✅ 静态契约 | 对照上游 tag 的源码、本机 0.2.2-rc.1 `app.asar` 的 DOM 标记扫描与单元测试，**没有**在真实 Electron 里做视觉复跑。0.2.1 的桌面端端口改为系统分配（`--port 0`），不要再假设 `19387`。差分见[0.2.1 契约](docs/desktop-0.2.1-rc.2-contract.md)与[部署差分](docs/desktop-0.2.1-rc.2-deploy.md)；2.5.1 的核对结论见[发布说明](docs/release-notes-v2.5.1.md) |
 | `0.2.2-rc.2`～`rc.5`、`0.2.3-alpha.1`～`alpha.4`、`0.3.0-alpha.1`、`0.3.0-rc.1`～`rc.3`、`0.4.0-alpha.1`～`alpha.3` | ✅ 静态契约 | 已核对官方源码中的插件加载、资源路由、设置入口与工作状态标记，未逐版启动验证 |
-| **DeepSeek Harness 桌面端 / Web** `0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-rc.1` | ✅ Web 实测 | 在独立 Web profile 验证安装、立绘、右键打开「看板娘」设置及模拟工具卡。`0.4.0-alpha.2` 起优先用宿主原生导航，旧版仍走侧栏菜单。未在 Electron 中复测新版 |
+| **DeepSeek Harness 桌面端 / Web** `0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-rc.1` | ✅ Web 实测 | 在独立 Web profile 验证安装、立绘、右键打开「看板娘」设置及模拟工具卡。`0.4.0-alpha.2` 起优先用宿主原生导航，旧版仍走侧栏菜单。0.4.0-rc.1 另已通过 Windows Electron 安装、立绘显示及右键设置入口验收；其他桌面版本未逐版复测 |
 | 安装范围内的其他版本 | ⚠️ 可安装 | `engines.dsh` 从 `0.1.0-rc.6` 到 `0.4.0-rc.1`，含两端及区间内的预发布版。未逐版验证的版本不承诺全部功能 |
 | 高于 `0.4.0-rc.1` | ❌ 拒绝 | 不含 `0.4.0-rc.2`、`0.4.0` 正式版及后续版本 |
 | **旧版 Web profile**（DSH `0.1.x`） | ✅ 已实测 | `0.1.0-rc.6` 及以上；设置面板在 `0.1.1-rc.2` 实测。再早的 0.1.0 预发布没有 `dsh.bundle` 安装通道，不在支持范围 |
@@ -357,7 +357,7 @@ node scripts/apply-theme.mjs --rollback "<backup dir>"
 
 | 版本 | 日期 | 主题 | 要点 | 链接 |
 |---|---|---|---|---|
-| **v2.5.5** | 未发布 | 兼容范围扩展至 DSH `0.4.0-rc.1` | 右键优先直达原生设置，兼容旧版菜单，识别无描述的 Bash / pwsh 工具卡及折叠的程序调用 | [更新日志](CHANGELOG.md) |
+| **v2.5.5** | 2026-12-29 | 兼容范围扩展至 DSH `0.4.0-rc.1` | 右键优先直达原生设置，兼容旧版菜单，识别无描述的 Bash / pwsh 工具卡及折叠的程序调用 | [更新日志](CHANGELOG.md) |
 | **v2.5.4** | 2026-12-17 | 工作台词冷却、全屏特效和稳定性 | 修复重复发言、窗口拖动和星点覆盖，减少空闲扫描并处理资源读取异常 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.4) |
 | **v2.5.3** | 2026-11-08 | 兼容全部 0.2.x | `engines.dsh` 放宽为 `>=0.1.0-rc.6 <0.3.0-0`：0.2.0-rc.1、0.2.1 / 0.2.2 的 alpha 与未来 0.2.3 线均可安装，未逐版本实测的标 `unknown`；0.3.0 起仍拒绝 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.3) · [Notes](docs/release-notes-v2.5.3.md) |
 | **v2.5.2** | 2026-11-06 | 手机触屏 + 桌宠大小 | 见下方要点 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.2) · [Notes](docs/release-notes-v2.5.2.md) |

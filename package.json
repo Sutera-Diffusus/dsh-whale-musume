@@ -86,7 +86,7 @@
         "0.4.0-alpha.3": "compatible",
         "0.4.0-rc.1": "compatible"
       },
-      "note": "0.2.0-rc.2 已在隔离 profile 上完成安装、加载与 DOM 契约验收。0.2.1 全线（rc.1–rc.5）与 0.2.2-rc.1 的 compatible 来自上游发布说明与 tag 源码核对、本机 0.2.2-rc.1 app.asar 的 DOM 标记扫描，外加本仓库单元测试，尚未在真实 Electron 桌面端做视觉复跑；0.2.0-rc.1、0.2.1-alpha.1–5、0.2.2-alpha.2/3 标 unknown（engines.dsh 放行，但不承诺）。安装范围为 >=0.1.0-rc.6 <=0.4.0-rc.1（含预发布版）。已核对 0.2.2-rc.2 至 0.4.0-rc.1 各官方标签的加载接口及界面标记；其中 0.3.0-rc.4、0.3.0-rc.5、0.4.0-rc.1 另在隔离 Web profile 实测。其余版本未逐版运行验证。0.1.0-rc.6 之前没有 dsh.bundle 安装通道，不在支持范围。说明见 docs/desktop-0.2.1-rc.2-contract.md、docs/release-notes-v2.5.1.md 与 docs/release-notes-v2.5.3.md。"
+      "note": "0.2.0-rc.2 已在隔离 profile 上完成安装、加载与 DOM 契约验收。0.2.1 全线（rc.1–rc.5）与 0.2.2-rc.1 的 compatible 来自上游发布说明与 tag 源码核对、本机 0.2.2-rc.1 app.asar 的 DOM 标记扫描，外加本仓库单元测试，尚未在真实 Electron 桌面端做视觉复跑；0.2.0-rc.1、0.2.1-alpha.1–5、0.2.2-alpha.2/3 标 unknown（engines.dsh 放行，但不承诺）。安装范围为 >=0.1.0-rc.6 <=0.4.0-rc.1（含预发布版）。已核对 0.2.2-rc.2 至 0.4.0-rc.1 各官方标签的加载接口及界面标记；其中 0.3.0-rc.4、0.3.0-rc.5、0.4.0-rc.1 另在隔离 Web profile 实测。其余版本未逐版运行验证。0.1.0-rc.6 之前没有 dsh.bundle 安装通道，不在支持范围。说明见 docs/desktop-0.2.1-rc.2-contract.md、docs/release-notes-v2.5.1.md 与 docs/release-notes-v2.5.3.md。 2026-12-29 在 Windows Electron 0.4.0-rc.1 实测安装、立绘显示与右键设置导航；真实模型工具调用未复测。"
     }
   },
   "keywords": [

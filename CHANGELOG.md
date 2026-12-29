@@ -1,11 +1,11 @@
 # Changelog
 
-## v2.5.5（未发布）
+## v2.5.5 (2026-12-29)
 
 - 安装范围扩展为 `>=0.1.0-rc.6 <=0.4.0-rc.1`，含区间内全部预发布版，不放行 `0.4.0` 正式版。
 - 按活动工具名识别没有描述的 Bash 和 PowerShell，识别折叠的程序调用，忽略会话停止后的占位标记。
 - 右键「打开看板娘设置」优先使用 DSH `0.4.0-alpha.2` 新增的 `settingsNavigation`，不可用时保留账号菜单和旧版按钮。停止预加载不存在的 joy 立绘。
-- 在 `0.3.0-rc.4`、`0.3.0-rc.5`、[0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.4.0-rc.1) 的独立 Web profile 中用 Edge 验证安装、显示、右键设置与模拟工具卡。未在 Electron 桌面壳内复测新版。
+- 在 `0.3.0-rc.4`、`0.3.0-rc.5`、[0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.4.0-rc.1) 的独立 Web profile 中用 Edge 验证安装、显示、右键设置与模拟工具卡。2026-12-29 已在官方 Windows Electron 0.4.0-rc.1 宿主验证原地升级、插件安装、立绘显示、唯一根节点及右键直达看板娘设置；221 项回归测试全部通过。真实模型工具调用和其他 Electron 版本未逐一复测。
 
 ## v2.5.4 (2026-12-17)
 
